@@ -1,0 +1,79 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+
+
+# 2 LOAD DATA
+
+data = pd.read_csv("train.csv")
+
+print(" HEAD ")
+print(data.head())
+
+print("\n TYPES ")
+print(data.info())
+
+print("\n  MISSING VALUES ")
+print(data.isnull().sum())
+
+
+# 3 DATA CLEANING
+
+
+
+data = data.drop("Cabin", axis=1)
+
+
+data["Age"] = data["Age"].fillna(data["Age"].mean())       
+data["Embarked"] = data["Embarked"].fillna(data["Embarked"].mode()[0]) 
+
+print("\n  AFTER CLEANING ")
+print(data.isnull().sum())
+
+
+# 4 OUTLIERS DETECTION
+
+sns.boxplot(data["Fare"])
+plt.title("Boxplot Fare before")
+plt.show()
+
+# outliers ( median)
+median_fare = data["Fare"].median()
+data.loc[data["Fare"] > 300, "Fare"] = median_fare
+
+sns.boxplot(data["Fare"])
+plt.title("Boxplot Fare after")
+plt.show()
+
+# 5 ENCODING
+
+data = pd.get_dummies(data, columns=["Sex", "Embarked"])
+
+print("\n AFTER ENCODING ")
+print(data.head())
+
+
+# 6  STANDARDISATION
+
+scaler = StandardScaler()
+
+num_cols = ["Age", "Fare"]
+data[num_cols] = scaler.fit_transform(data[num_cols])
+
+print("\n  AFTER SCALING  ")
+print(data.head())
+
+
+#  histogram
+data["Age"].hist()
+plt.title("Age distribution after scaling")
+plt.show()
+
+data["Fare"].hist()
+plt.title("Fare distribution after scaling")
+plt.show()
+
+#  imbalance
+print("\n  CLASS DISTRIBUTION  ")
+print(data["Survived"].value_counts())
